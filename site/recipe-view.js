@@ -15,7 +15,7 @@
       scrollHint: 'This recipe is wide: scroll sideways to follow every step, or switch to List view.',
       translated: from => `Translated working copy of the ${from} original; the translation is not approved.`, langLabel: 'Language',
       langNames: { en: 'English', kn: 'Kannada' }, fullPage: 'Open the full recipe page',
-      stepOf: (n, total) => `Step ${n} of ${total}`, keepScrolling: 'Keep scrolling for the next step ↓', finishedAll: 'That is the whole recipe.',
+      stepOf: (n, total) => `Step ${n} of ${total}`, startCooking: 'Start cooking', prevStep: 'Previous step', nextStep: 'Next step', completed: 'Completed. Please enjoy!',
       allSteps: 'All steps', searchSteps: 'Search steps or ingredients', close: 'Close', noMatch: 'No step matches that.'
     },
     kn: {
@@ -28,7 +28,7 @@
       scrollHint: 'ಈ ಕೋಷ್ಟಕ ಅಗಲವಾಗಿದೆ: ಎಲ್ಲ ಹಂತಗಳಿಗೆ ಅಡ್ಡಲಾಗಿ ಸ್ಕ್ರಾಲ್ ಮಾಡಿ, ಅಥವಾ ಪಟ್ಟಿ ನೋಟಕ್ಕೆ ಬದಲಿಸಿ.',
       translated: from => `${from} ಮೂಲದ ಅನುವಾದಿತ ಕರಡು; ಈ ಅನುವಾದಕ್ಕೆ ಅನುಮೋದನೆ ಆಗಿಲ್ಲ.`, langLabel: 'ಭಾಷೆ',
       langNames: { en: 'ಇಂಗ್ಲಿಷ್', kn: 'ಕನ್ನಡ' }, fullPage: 'ಪೂರ್ಣ ರೆಸಿಪಿ ಪುಟ ತೆರೆಯಿರಿ',
-      stepOf: (n, total) => `ಹಂತ ${n} / ${total}`, keepScrolling: 'ಮುಂದಿನ ಹಂತಕ್ಕೆ ಕೆಳಗೆ ಸ್ಕ್ರಾಲ್ ಮಾಡಿ ↓', finishedAll: 'ರೆಸಿಪಿ ಮುಗಿಯಿತು.',
+      stepOf: (n, total) => `ಹಂತ ${n} / ${total}`, startCooking: 'ಅಡುಗೆ ಶುರು ಮಾಡಿ', prevStep: 'ಹಿಂದಿನ ಹಂತ', nextStep: 'ಮುಂದಿನ ಹಂತ', completed: 'ಮುಗಿಯಿತು. ಸವಿದು ಆನಂದಿಸಿ!',
       allSteps: 'ಎಲ್ಲ ಹಂತಗಳು', searchSteps: 'ಹಂತ ಅಥವಾ ಪದಾರ್ಥ ಹುಡುಕಿ', close: 'ಮುಚ್ಚಿ', noMatch: 'ಯಾವ ಹಂತವೂ ಹೊಂದಿಕೆಯಾಗಲಿಲ್ಲ.'
     }
   };
@@ -98,101 +98,143 @@
       el('table', { class: 'recipe-grid' }, el('caption', { class: 'visually-hidden', text: t.gridCaption }), el('tbody', {}, ...rows)));
   }
 
-  // The grid for phones, as a scroll-driven cooking flow. A panel pinned under the page header holds the ingredient list; it never scrolls
-  // away while you cook. Scrolling the page drives the steps: each step owns a stretch of scroll. The box fixed to the bottom of the screen
-  // holds the current step's instruction and is itself the progress bar. When it fills, the next step's ingredients are added to the list
-  // and highlighted, and earlier ones are dimmed; each ingredient shows its step number on the side. The list only shifts up (oldest rows leave at the top) once the panel is full. A floating button lists every step.
+  // The grid for phones, as a cooking flow. It starts as a plain ingredient list in the page (every ingredient, grouped by the step that
+  // first uses it) with a "Start cooking" button under it; nothing is pinned. The button starts cooking mode: the list becomes a panel
+  // pinned under the page header and scrolling drives the steps, each step owning a stretch of scroll. The current step's group is
+  // highlighted and holds the step card right under its ingredients, earlier groups are struck through, and the list moves so the current
+  // group stays centred in the panel. The step card carries the step count (tap it for the list of every step), previous / next buttons,
+  // the instruction, and a progress bar that fills as you scroll through the step.
   function flowView(recipe, t) {
     const ingredients = new Map(recipe.ingredients);
     const total = recipe.operations.length;
     const stepNo = new Map(recipe.operations.map((op, index) => [op.id, index + 1]));
-    const list = el('ol', { class: 'flow-list' });
-    const stage = el('div', { class: 'flow-stage' }, list);
-    const wrap = el('div', { class: 'g-flow' }, stage);
+    const list = el('ol', { class: 'flow-list' }, el('li', { class: 'flow-intro', text: t.ingredients }));
+    const stage = el('div', { class: 'flow-stage', tabindex: '-1' }, list);
+    const startButton = el('button', { type: 'button', class: 'flow-start', text: t.startCooking });
+    const wrap = el('div', { class: 'g-flow' }, stage, startButton);
 
     const steps = recipe.operations.map((op, index) => {
       const n = index + 1;
       // Only new ingredients are listed (results carried over from earlier steps are not), each with its step number on the side.
       const rowTexts = op.inputs.filter(key => !stepNo.has(key)).map(key => ingredients.get(key) || key);
       const rows = rowTexts.map(text => el('li', { class: 'flow-row' }, el('span', { class: 'flow-text', text }), el('span', { class: 'flow-no', 'aria-hidden': 'true', text: String(n) })));
-      list.append(...rows);
       const discarded = (op.discarded || []).map(key => ingredients.get(key) || key);
-      return { n, rows, S: 0, D: 0, action: op.action, note: discarded.length ? `${t.discard}: ${discarded.join('; ')}` : '',
+      const group = el('li', { class: 'flow-group' }, rows.length ? el('ul', { class: 'flow-rows' }, ...rows) : null);
+      list.append(group);
+      return { n, group, rows: rows.length, S: 0, D: 0, action: op.action, note: discarded.length ? `${t.discard}: ${discarded.join('; ')}` : '',
         haystack: `${op.action} ${rowTexts.join(' ')}`.toLowerCase() };
     });
-    const hint = el('li', { class: 'flow-hint', 'aria-hidden': 'true', text: t.keepScrolling });
-    list.append(hint);
 
-    // The box fixed to the bottom: current step text + progress fill.
-    const fill = el('div', { class: 'flow-fill', 'aria-hidden': 'true' });
-    const barLabel = el('p', { class: 'flow-count' });
-    const barText = el('p', { class: 'flow-action' });
-    const barNote = el('p', { class: 'discard' });
-    const bar = el('div', { class: 'flow-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' },
-      fill, el('div', { class: 'flow-bar-text' }, barLabel, barText, barNote));
+    // One step card, moved into the current step's group under its ingredients.
+    const stepLabel = el('span');
+    const listButton = el('button', { type: 'button', class: 'flow-step-no', 'aria-haspopup': 'dialog' }, stepLabel, el('span', { 'aria-hidden': 'true', text: ' ▾' }));
+    const prevButton = el('button', { type: 'button', class: 'flow-nav', 'aria-label': t.prevStep, text: '‹' });
+    const nextButton = el('button', { type: 'button', class: 'flow-nav', 'aria-label': t.nextStep, text: '›' });
+    const actionText = el('p', { class: 'flow-action' });
+    const noteText = el('p', { class: 'discard' });
+    const fill = el('div', { class: 'flow-fill' });
+    const progress = el('div', { class: 'flow-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, fill);
+    const card = el('div', { class: 'flow-step' },
+      el('div', { class: 'flow-step-head' }, listButton, el('div', { class: 'flow-navs' }, prevButton, nextButton)),
+      actionText, noteText, progress);
+    let shownStep = null;
 
-    const headerBottom = () => { const header = document.querySelector('.top'); return header ? Math.max(0, header.getBoundingClientRect().bottom) : 0; };
-    let stageH = 0, totalD = 0, shown = 1;
+    // The finish: a tick with a burst of confetti and "Completed" over the panel. It plays once, the first time you scroll past the last
+    // step, then fades away on its own.
+    const burst = el('span', { class: 'flow-done-burst', 'aria-hidden': 'true' },
+      ...Array.from({ length: 12 }, (_, i) => el('span', { style: `--i:${i}` })));
+    const flair = el('div', { class: 'flow-done', role: 'status', hidden: true },
+      el('span', { class: 'flow-done-mark' }, burst, el('span', { class: 'flow-done-tick', 'aria-hidden': 'true', text: '✓' })),
+      el('p', { class: 'flow-done-text', text: t.completed }));
+    stage.append(flair);
+    let celebrated = false;
+    function celebrate() {
+      celebrated = true;
+      flair.hidden = false;
+      setTimeout(() => flair.classList.add('is-leaving'), 2200);
+      setTimeout(() => { flair.hidden = true; }, 2700);
+    }
 
-    // Sizes: the panel fills the space between the header and the bottom box; each step gets scroll proportional to its ingredient rows;
-    // the flow is as tall as the panel plus all that scroll, so the panel stays pinned for the whole recipe.
+    // The header (header.js) slides away while scrolling down; the panel follows it in CSS through --header-offset.
+    const headerOffset = () => (window.Food.header ? window.Food.header.offset() : 0);
+    let cooking = false, stageH = 0, totalD = 0;
+
+    // Cooking-mode sizes: the panel fills the screen below the header; each step gets scroll proportional to its ingredient rows.
+    // The flow is as tall as the screen plus all that scroll, so the panel stays pinned for the whole recipe.
     function layout() {
-      const viewH = innerHeight, top = headerBottom();
-      const barH = bar.offsetHeight || 120;
-      stageH = Math.max(220, viewH - top - barH);
-      stage.style.top = `${top}px`;
-      stage.style.height = `${stageH}px`;
+      if (!cooking) return;
+      const viewH = innerHeight;
+      stageH = viewH - headerOffset();
       let S = 0;
-      for (const s of steps) { s.S = S; s.D = Math.round(viewH * 0.45 + s.rows.length * 40); S += s.D; }
+      for (const s of steps) { s.S = S; s.D = Math.round(viewH * 0.45 + s.rows * 40); S += s.D; }
       totalD = S;
-      wrap.style.height = `${stageH + totalD}px`;
+      wrap.style.height = `${viewH + totalD + Math.round(viewH * 0.6)}px`; // plus a stretch after the last step for the finish
     }
 
     function measure() {
-      if (!wrap.isConnected) { removeEventListener('scroll', schedule); removeEventListener('resize', onResize); return; }
-      if (!wrap.offsetParent) return; // not shown (desktop)
-      const offset = headerBottom() - wrap.getBoundingClientRect().top; // scroll travelled since the panel pinned
+      if (!wrap.isConnected) { removeEventListener('scroll', schedule); removeEventListener('resize', onResize); removeEventListener('food:header', onResize); return; }
+      if (!cooking || !wrap.offsetParent) return; // still the plain list, or not shown (desktop)
+      // Scroll travelled since the flow reached the top of the screen; measured from the screen, not the header, so the header
+      // sliding in or out never changes the step.
+      const offset = -wrap.getBoundingClientRect().top;
       const finished = offset >= totalD;
       let current = steps[0];
       for (const s of steps) if (offset >= s.S) current = s;
       const p = finished ? 1 : Math.max(0, Math.min(1, (offset - current.S) / current.D));
 
-      // The list holds every step up to the current one; earlier steps are done, the current step's rows are highlighted.
+      // The current group is highlighted and holds the step card; earlier groups are done. After the last step the card stays on it.
       for (const s of steps) {
-        const visible = s.n <= current.n;
-        const done = s.n < current.n || (finished && s.n === total);
-        s.rows.forEach(row => { row.hidden = !visible; row.classList.toggle('is-current', s.n === current.n && !finished); row.classList.toggle('is-done', done); });
-        if (visible && s.n > shown) s.rows.forEach(row => row.classList.add('is-new'));
+        s.group.classList.toggle('is-current', s === current);
+        s.group.classList.toggle('is-done', s.n < current.n);
       }
-      shown = Math.max(shown, current.n);
-      hint.hidden = finished;
-      // Shift the list up only when it no longer fits the panel, so the newest ingredients stay in view.
-      list.style.transform = `translateY(${Math.min(0, stageH - list.scrollHeight)}px)`;
-
+      if (shownStep !== current) {
+        shownStep = current;
+        const focused = card.contains(document.activeElement) ? document.activeElement : null; // moving the card drops focus; restore it
+        current.group.append(card);
+        if (focused) focused.focus({ preventScroll: true });
+        actionText.textContent = current.action;
+        prevButton.disabled = current.n === 1;
+        nextButton.disabled = current.n === total;
+        listButton.setAttribute('aria-label', `${t.stepOf(current.n, total)} · ${t.allSteps}`);
+      }
+      stepLabel.textContent = `${t.stepOf(current.n, total)}${finished ? ' ✓' : ''}`;
+      noteText.textContent = current.note;
+      noteText.hidden = !noteText.textContent;
+      if (finished && !celebrated) celebrate();
       fill.style.transform = `scaleX(${p})`;
-      barLabel.textContent = `${t.stepOf(current.n, total)}${finished ? ' ✓' : ''}`;
-      barText.textContent = current.action;
-      barNote.textContent = finished ? t.finishedAll : current.note;
-      barNote.hidden = !barNote.textContent;
-      bar.setAttribute('aria-valuenow', String(Math.round(p * 100)));
-      bar.setAttribute('aria-label', t.stepOf(current.n, total));
-      fab.style.bottom = `${bar.offsetHeight + 14}px`;
+      progress.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+
+      // The current group is centred in the panel once it is far enough down the list; until then (step 1) the list starts at the top.
+      // The list holds still while you scroll through a step and slides once (CSS transition) when the step changes. It may move past
+      // the end of the list. A group taller than the panel keeps its step card in view.
+      const { offsetTop: top, offsetHeight: height } = current.group;
+      const shift = height > stageH ? top + height - stageH : top + height / 2 - stageH / 2;
+      list.style.transform = `translateY(${-Math.max(0, Math.round(shift))}px)`;
     }
     let queued = false;
     function schedule() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; measure(); }); } }
     function onResize() { layout(); schedule(); }
-    addEventListener('scroll', schedule, { passive: true }); addEventListener('resize', onResize);
+    addEventListener('scroll', schedule, { passive: true }); addEventListener('resize', onResize); addEventListener('food:header', onResize);
 
-    // Floating button + bottom sheet with every step and a search box. Picking a step scrolls to where that step starts.
+    // Going to a step scrolls to where that step starts.
+    // While that smooth scroll runs, previous / next count from the step being headed to, so quick repeated taps each move one step.
+    let headingTo = null, headingTimer = 0;
+    function goTo(s) {
+      headingTo = s;
+      clearTimeout(headingTimer); headingTimer = setTimeout(() => { headingTo = null; }, 1200);
+      window.scrollTo({ top: scrollY + wrap.getBoundingClientRect().top + s.S + 2, behavior: 'smooth' });
+    }
+    const from = () => headingTo || shownStep;
+    prevButton.addEventListener('click', () => { if (from() && from().n > 1) goTo(steps[from().n - 2]); });
+    nextButton.addEventListener('click', () => { if (from() && from().n < total) goTo(steps[from().n]); });
+
+    // The step count opens a bottom sheet with every step and a search box.
     const sheet = el('dialog', { class: 'flow-sheet', 'aria-label': t.allSteps });
     const search = el('input', { type: 'search', class: 'flow-search', placeholder: t.searchSteps, 'aria-label': t.searchSteps });
     const empty = el('p', { class: 'flow-empty', text: t.noMatch, hidden: true });
     const items = steps.map(s => {
       const button = el('button', { type: 'button', class: 'flow-item' }, el('span', { class: 'flow-item-no', text: String(s.n) }), el('span', { class: 'flow-item-text', text: s.action }));
-      button.addEventListener('click', () => {
-        sheet.close();
-        window.scrollTo({ top: scrollY + wrap.getBoundingClientRect().top - headerBottom() + s.S + 2, behavior: 'smooth' });
-      });
+      button.addEventListener('click', () => { sheet.close(); goTo(s); });
       return { s, li: el('li', {}, button) };
     });
     search.addEventListener('input', () => {
@@ -205,18 +247,20 @@
     close.addEventListener('click', () => sheet.close());
     sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); }); // tap the dim area to close
     sheet.append(el('div', { class: 'flow-sheet-head' }, el('h3', { text: t.allSteps }), close), search, el('ul', { class: 'flow-items' }, ...items.map(i => i.li)), empty);
-    const fab = el('button', { type: 'button', class: 'flow-fab', 'aria-label': t.allSteps, 'aria-haspopup': 'dialog', text: '☰' });
-    fab.addEventListener('click', () => { search.value = ''; search.dispatchEvent(new Event('input')); sheet.showModal(); });
-    wrap.append(bar, fab, sheet);
-    // The box and the button only show while the recipe is on screen.
-    new IntersectionObserver(entries => {
-      const on = entries.some(e => e.isIntersecting);
-      fab.classList.toggle('is-on', on); bar.classList.toggle('is-on', on);
-      if (on) layout();
-      schedule();
-    }, { threshold: 0 }).observe(wrap);
+    listButton.addEventListener('click', () => { search.value = ''; search.dispatchEvent(new Event('input')); sheet.showModal(); });
+    wrap.append(sheet);
+    // Re-measure when the recipe comes on screen (it may have been hidden, e.g. behind the list view).
+    new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { layout(); schedule(); } }, { threshold: 0 }).observe(wrap);
 
-    requestAnimationFrame(() => { layout(); measure(); });
+    // "Start cooking": pin the panel and scroll to where step 1 begins.
+    startButton.addEventListener('click', () => {
+      cooking = true;
+      wrap.classList.add('is-cooking');
+      layout();
+      stage.focus({ preventScroll: true }); // the button is gone; keep focus in the recipe
+      window.scrollTo({ top: scrollY + wrap.getBoundingClientRect().top + 1, behavior: 'smooth' });
+      measure();
+    });
     return wrap;
   }
 

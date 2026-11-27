@@ -110,10 +110,8 @@
     const tick = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; };
     addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
 
-    // The fixed photo sits just below the sticky header; measure the header so the two line up at every width.
-    const header = document.querySelector('.top');
+    // The fixed photo sits just below the header (CSS follows --header-offset from header.js); it dims as the article covers it.
     const place = () => {
-      document.documentElement.style.setProperty('--hh', `${header.offsetHeight}px`);
       const covered = Math.max(0, Math.min(1, scrollY / Math.max(1, hero.offsetHeight)));
       media.style.setProperty('--dim', (covered * 0.78).toFixed(3));
     };
