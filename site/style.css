@@ -39,8 +39,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .publisher{display:inline-flex;align-items:center;min-height:48px}
 .publisher img{height:44px;width:auto}
 .brand-pv .publisher img{height:34px}
-.section-name{font:var(--sub-weight) 15px/1 var(--font-subhead);text-transform:uppercase;padding-left:20px;border-left:1px solid var(--line);color:var(--accent-ink)}
-.brand-pv .section-name{text-transform:none;font-size:18px}
+.section-name{font:800 30px/1 "Baloo Tamma 2",var(--font-headline);padding:6px 0 0 20px;border-left:1px solid var(--line);text-decoration:none;color:var(--accent-ink)} /* multi-colour wordmark; links to the Food landing */
+.section-name span:nth-child(5n+1){color:#ee9b00}.section-name span:nth-child(5n+2){color:#d9534f}.section-name span:nth-child(5n+3){color:#8e6bbf}.section-name span:nth-child(5n+4){color:#0091ac}.section-name span:nth-child(5n){color:#7fa650}
 .subnav{background:#111;border-bottom:4px solid var(--brand-primary)}
 .top-nav{display:flex;gap:2px;overflow-x:auto;max-width:var(--wrap);margin:0 auto;padding:0 calc(var(--pad) - 16px);scrollbar-width:none}
 .top-nav::-webkit-scrollbar{display:none}
@@ -48,7 +48,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .brand-pv .top-nav a{text-transform:none;font-size:15px}
 .top-nav a:hover{border-bottom-color:var(--brand-highlight)}
 .top-nav a:focus-visible{outline-color:#fff}
-@media(max-width:700px){.section-name{display:none}}
 
 /* Masthead: slim photo bar under a dark overlay (photo set in the layout JSON), spice-toned gradient as fallback */
 .masthead{padding:clamp(16px,2.6vw,28px) 0;margin-bottom:clamp(20px,3vw,32px);color:#fff;background:linear-gradient(90deg,rgb(0 0 0/.72),rgb(0 0 0/.30)),var(--masthead-image,none) center/cover,linear-gradient(120deg,#7a1f2b,#b5541a 45%,#e9a93a)}
@@ -243,8 +242,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 /* Story page: full-bleed photo hero, narrow reading column with drop cap and pull quote, a full-width photo break, recipe callout,
    share row, reading-progress bar and a "More from Food" row. Reuses the landing's kickers, buttons, rails and parallax. */
 [data-page-root]:focus{outline:none}
-a.section-name{text-decoration:none}
-a.section-name:hover{text-decoration:underline}
+a.section-name:hover{opacity:.8}
 .progress{position:fixed;top:0;left:0;right:0;height:5px;z-index:300;background:linear-gradient(90deg,var(--brand-primary),var(--brand-highlight));transform:scaleX(0);transform-origin:left}
 .ar-hero{--ar:16/9}
 .story-hero{position:relative;height:clamp(460px,80vh,780px);color:#fff}
@@ -252,6 +250,7 @@ a.section-name:hover{text-decoration:underline}
 .story-hero-media{position:fixed;left:0;right:0;top:var(--hh,104px);height:clamp(460px,80vh,780px);z-index:0;overflow:hidden;background:linear-gradient(145deg,var(--t1,#444),var(--t2,#222))}
 .story-hero-blur{position:absolute;inset:-40px;background:var(--blur-img) center/cover;filter:blur(30px) brightness(.62) saturate(1.3)}
 .story-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@media(max-width:767px){.story-hero-img{object-fit:cover}.story-hero-blur{display:none}} /* phones: fill the hero, no blurred bands */
 .story-hero-dim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to top,rgb(0 0 0/.9) 0%,rgb(0 0 0/.58) 40%,rgb(0 0 0/.22) 72%,rgb(0 0 0/.45) 100%);box-shadow:inset 0 0 0 100vmax rgb(0 0 0/var(--dim,0))}
 .story-after{position:relative;z-index:1;background:var(--paper);box-shadow:0 -18px 40px rgb(0 0 0/.35)}
 .story-hero-wrap{position:absolute;left:0;right:0;bottom:0;z-index:3;margin:0 auto;padding-bottom:clamp(24px,5vw,60px);text-shadow:0 2px 14px rgb(0 0 0/.55)}
@@ -419,4 +418,10 @@ table.recipe-grid{border-collapse:separate;border-spacing:0;background:var(--car
   .table-wrap{overflow:visible}
   .draft-note{border:1px solid #999;background:none}
 }
+/* Preview-only DH / PV switch (site/brand-switch.js) */
+.brand-switch{position:fixed;left:16px;bottom:16px;z-index:400;display:flex;padding:4px;gap:2px;border-radius:999px;background:rgb(17 17 17/.92);box-shadow:0 6px 20px rgb(0 0 0/.35)}
+.brand-switch a{min-width:52px;min-height:36px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;text-decoration:none;font:700 14px var(--font-subhead)}
+.brand-switch a:hover{background:rgb(255 255 255/.16)}
+.brand-switch a.is-active{background:#fff;color:#111}
+.brand-switch a:focus-visible{outline-color:#fff}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

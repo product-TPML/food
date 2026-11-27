@@ -21,6 +21,8 @@
   }
 
   function imageUrl(key, width, ratio) {
+    // Local files (site/assets/...) are served as-is; the card's CSS crops them. Everything else is a CDN key.
+    if (key.startsWith('site/assets/')) return key;
     // No ratio = the whole photo, uncropped.
     return ratio ? `${IMG_HOST}${key}?w=${width}&ar=${ratio}&auto=format` : `${IMG_HOST}${key}?w=${width}&auto=format`;
   }
@@ -36,6 +38,13 @@
     });
     img.addEventListener('error', () => img.remove()); // the tinted placeholder underneath stays
     return img;
+  }
+
+  // Header wordmark: one span per letter (grapheme, so Kannada conjuncts stay whole); CSS colours each in turn.
+  function wordmark(node, text) {
+    const letters = typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(p => p.segment) : [...text];
+    node.setAttribute('aria-label', text);
+    node.replaceChildren(...letters.map(ch => el('span', { 'aria-hidden': 'true', text: ch })));
   }
 
   function formatDate(ms, locale) {
@@ -85,5 +94,5 @@
       operations: recipe.operations.map(op => ({ ...op, action: tr.actions[op.id] })) };
   }
 
-  window.Food = { el, plainText, imageUrl, picture, formatDate, authorLine, loadJson, loadRecipes, localise };
+  window.Food = { el, wordmark, plainText, imageUrl, picture, formatDate, authorLine, loadJson, loadRecipes, localise };
 })();

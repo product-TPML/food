@@ -62,7 +62,7 @@
    "jumpRecipe": "Jump to recipe"
   },
   "kn": {
-   "title": "ಸವಿರುಚಿ",
+   "title": "ಆಹಾರ",
    "descriptor": "ಪ್ರಜಾವಾಣಿಯ ರೆಸಿಪಿ ಮತ್ತು ಆಹಾರ ಬರಹಗಳು",
    "navLabel": "ಆಹಾರ ವಿಭಾಗಗಳು",
    "by": "ಲೇಖಕರು:",
@@ -301,7 +301,8 @@
     "title": "ಹದಿನೈದು ನಿಮಿಷದಲ್ಲಿ ಮಾಡಬಹುದಾದ ರುಚಿಕರ ಬೇಳೆ ಸಾರು",
     "author": "ಸಂಪಾದಕೀಯ ವಿಭಾಗ"
    },
-   "img": "prajavani/2026-11-14/q43m9cfp/file88a3ky9k4l5fclbrnpe.jpg",
+   "img": "site/assets/photos/coriander-coconut-chutney.jpg",
+   "imgCredit": "Nithyasrm, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Coriander_coconut_chutney.JPG",
    "recipe": {
     "dh": "dh-jamun-rosemary-lime",
     "pv": "pv-dill-dal"
@@ -321,7 +322,9 @@
     "title": "ಗರಿಗರಿ ದೋಸೆ, ಮೃದು ಮಧ್ಯ: ಎಂದೂ ಕೈಕೊಡದ ಹಿಟ್ಟು",
     "author": "ಸಂಪಾದಕೀಯ ವಿಭಾಗ"
    },
-   "img": "deccanherald/2026-10-25/cagxcke8/file883hi24ty1d2k6rdqvr.jpg",
+   "img": "site/assets/photos/idli-udupi-upahar.jpg",
+   "imgFocus": "35% 50%",
+   "imgCredit": "Contrapunctus-1, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Idli_at_Udupi_Upahar,_Wilson_Garden,_Bangalore_(2025-09-19).jpg",
    "recipe": {
     "dh": "dh-blueberry-orange-blossom-vanilla-fizz",
     "pv": "pv-dill-akki-rotti"

@@ -4,7 +4,7 @@
   "locale": "kn-IN",
   "status": "Editorial placement draft. Story ids are prefixes of ids in landing-shortlist.json. Kannada labels below are working text and need desk review. Eating-out and kitchen-advice modules are omitted until suitable PV stories are selected.",
   "strings": {
-    "title": "ಸವಿರುಚಿ",
+    "title": "ಆಹಾರ",
     "descriptor": "ಪ್ರಜಾವಾಣಿಯ ರೆಸಿಪಿ ಮತ್ತು ಆಹಾರ ಬರಹಗಳು",
     "skip": "ಬರಹಗಳಿಗೆ ಹೋಗಿ",
     "navLabel": "ಆಹಾರ ವಿಭಾಗಗಳು",

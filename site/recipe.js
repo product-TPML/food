@@ -8,7 +8,7 @@
 
   const BRANDS = {
     DH: { logo: 'site/assets/dh-blue-logo-high.png', name: 'Deccan Herald', home: 'index.html', site: 'https://www.deccanherald.com/', food: 'Food' },
-    PV: { logo: 'site/assets/pv-logo.svg', name: 'Prajavani', home: 'index.pv.html', site: 'https://www.prajavani.net/', food: 'ಸವಿರುಚಿ' }
+    PV: { logo: 'site/assets/pv-logo.svg', name: 'Prajavani', home: 'index.pv.html', site: 'https://www.prajavani.net/', food: 'ಆಹಾರ' }
   };
   const { STRINGS } = window.RecipeView;
 
@@ -31,7 +31,7 @@
   let parallaxStarted = false;
   async function setChrome(brand, title, subtitle, allLabel, subLang = 'en') {
     const home = document.querySelector('[data-brand-home]');
-    home.href = brand.home; home.textContent = brand.food;
+    home.href = brand.home; window.Food.wordmark(home, brand.food);
     const site = document.querySelector('[data-brand-site]');
     if (site) { site.href = brand.site; site.setAttribute('aria-label', brand.name); }
     document.querySelector('[data-recipe-nav]').replaceChildren(

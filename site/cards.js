@@ -31,6 +31,7 @@
         const mid = widths[Math.min(1, widths.length - 1)];
         const img = el('img', { alt: '', width: mid, height: Math.round(mid * ratio.split(':')[1] / ratio.split(':')[0]), decoding: 'async', loading: eager ? 'eager' : 'lazy', fetchpriority: eager ? 'high' : null,
           src: url(mid), srcset: widths.map(w => `${url(w)} ${w}w`).join(', '), sizes });
+        if (s.imgFocus) img.style.objectPosition = s.imgFocus; // where to keep the subject when the frame crops the photo
         img.addEventListener('error', () => { img.remove(); frame.classList.remove('has-img'); });
         frame.classList.add('has-img');
         frame.append(img);

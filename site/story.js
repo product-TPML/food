@@ -23,7 +23,7 @@
 
   function chrome() {
     const home = document.querySelector('[data-food-home]');
-    home.href = C.homeUrl; home.textContent = C.T.title;
+    home.href = C.homeUrl; window.Food.wordmark(home, C.T.title);
     const nav = document.querySelector('[data-food-nav]');
     nav.setAttribute('aria-label', C.T.navLabel);
     nav.replaceChildren(...data.modules.filter(m => m.nav).map(m => el('a', { href: `${C.homeUrl}#${m.id}`, text: C.L(m.nav) })));

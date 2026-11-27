@@ -85,7 +85,7 @@
     try {
       data = await loadJson(root.dataset.layout);
       C = window.Cards.create(data);
-      document.querySelectorAll('[data-food-title]').forEach(n => { n.textContent = C.T.title; });
+      document.querySelectorAll('[data-food-title]').forEach(n => n.classList.contains('section-name') ? window.Food.wordmark(n, C.T.title) : (n.textContent = C.T.title));
       document.querySelectorAll('[data-food-descriptor]').forEach(n => { n.textContent = C.T.descriptor; });
       if (data.mastheadImage) {
         document.querySelector('.masthead').style.setProperty('--masthead-image', `url("${imageUrl(data.mastheadImage, 1600, '16:5')}")`);

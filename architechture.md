@@ -14,8 +14,9 @@ Plain HTML, CSS and JavaScript, following the sibling Dasara and Deepawali proje
 Both landings point `data-layout` at the same file, `content/placeholder-landing.json`; story and section pages read it too. Text language follows `<html lang>` (`kn` on PV); on story and section pages the `&b=` parameter sets brand, language and colours. Every card, headline and "See all" link is a real link: cards open `story.html`, city links open `section.html`, recipe callouts open `recipe.html`.
 
 ## Scripts (`site/`)
-- `common.js`: shared helpers on `window.Food` (`el`, `imageUrl`, `formatDate`, `loadJson`, `loadRecipes`, `picture`, `authorLine`, `plainText`). `loadRecipes` reads `content/recipe-index.json` and merges every listed draft file.
+- `common.js`: shared helpers on `window.Food` (`el`, `wordmark`, `imageUrl`, `formatDate`, `loadJson`, `loadRecipes`, `picture`, `authorLine`, `plainText`). `loadRecipes` reads `content/recipe-index.json` and merges every listed draft file.
 - `cards.js`: shared builders (`Cards.create(data)`): photo frame, kicker, meta, card, portrait/glass card, rail, and URL helpers (`storyUrl`, `sectionUrl`, `recipeUrl`). Used by `main.js` and `story.js`.
+- `brand-switch.js`: preview-only floating DH / PV pill (bottom-left, every page). Keeps story and section pages on the same id and flips `&b=`; landing and recipe pages go to the other brand's landing (recipes are brand-specific). Delete it and its `<script>` tags before launch.
 - `parallax.js`: scroll parallax shared by every page (vertical photo drift, sideways drift inside carousels, masthead photo; cards themselves never move). Skipped for reduced motion.
 - `recipe-view.js`: recipe rendering shared by `recipe.html` and story pages (`RecipeView.method` = ingredient grid / nested boxes / list with toggle and print; `RecipeView.card` = the inline recipe card).
 - `story.js`: renders `story.html` and `section.html`. Story hero: the whole photo (never cropped, fitted inside the hero with a blurred copy behind) sits in a fixed layer; the headline scrolls up and the opaque article (`.story-after`) slides over it. A story with a recipe shows the recipe card inline and a "Jump to recipe" button in the hero.
@@ -24,6 +25,11 @@ Both landings point `data-layout` at the same file, `content/placeholder-landing
 
 ## Styles (`site/style.css`)
 One stylesheet. Brand tokens on `:root` and `.brand-pv`: DH `#0091AC` / highlight `#EE9B00`, PV `#B82831` / highlight `#F08C44` (Common Design style guide). Fonts: Bricolage Grotesque (headlines), Inter (text), Noto Sans Kannada fallback for Kannada glyphs; loaded from Google Fonts in each page head. Derived tints (`--band`, `--chip-bg`, `--accent-ink`) are computed on `body` so each brand uses its own primary. Image placeholders use `.art` with per-card aspect-ratio classes `.ar-*`. Logos are the approved assets in `site/assets/`.
+
+## Header wordmark and photos
+- The header section name is "Food" (DH) / "ಆಹಾರ" (PV), a link to that brand's own landing page (not the publisher site; the logo still goes to the publisher). `Food.wordmark(node, text)` splits it into graphemes (`Intl.Segmenter`, so Kannada conjuncts stay whole), one span per letter, coloured in turn by CSS. Font: Baloo Tamma 2 (Latin and Kannada), loaded with the other Google fonts.
+- Story `img` is normally a CDN key. A value starting `site/assets/` is a local file that `imageUrl` returns as-is (CSS does the cropping). Optional `imgFocus` (CSS `object-position`) keeps the subject in frame on cropped cards; optional `imgCredit` records the licence. Local photos are in `site/assets/photos/` (Wikimedia Commons, CC BY-SA 4.0: idli by Contrapunctus-1, coriander-coconut chutney by Nithyasrm; credit them when published).
+- On phones (max 767px) the story hero photo fills the hero (`object-fit: cover`) with no blurred bands; wider screens keep the whole photo with the blurred fill.
 
 ## Content (`content/`)
 Source snapshots, editorial selections, placeholders and recipe drafts are kept separate.
